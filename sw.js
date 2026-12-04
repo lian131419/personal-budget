@@ -1,4 +1,4 @@
-﻿var CACHE_NAME = 'personal-budget-v16';
+﻿var CACHE_NAME = 'personal-budget-v17';
 var BASE = new URL('./', self.location).pathname;
 var URLS = [BASE, BASE + 'index.html', BASE + 'manifest.json'];
 
