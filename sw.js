@@ -1,4 +1,4 @@
-var CACHE_NAME = 'personal-budget-v38';
+var CACHE_NAME = 'personal-budget-v39';
 var BASE = new URL('./', self.location).pathname;
 var URLS = [BASE, BASE + 'index.html', BASE + 'manifest.json'];
 
@@ -24,13 +24,14 @@ self.addEventListener('activate', function (e) {
 
 self.addEventListener('message', function (e) {
   var m = e.data || {};
+  if (m.type === 'PING') { e.source && e.source.postMessage({ type: 'PONG', ver: CACHE_NAME }); return; }
   if (m.type === 'SHELL_SWAP' && m.html && String(m.html).indexOf('personal-budget') > -1) {
     e.waitUntil(caches.open(CACHE_NAME).then(function (cache) {
       var resp = new Response(m.html, { headers: { 'Content-Type': 'text/html; charset=utf-8' } });
       return Promise.all([cache.put(BASE, resp.clone()), cache.put(BASE + 'index.html', resp)]);
     }).then(function () {
       return self.clients.matchAll().then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'SHELL_READY', ver: m.ver || '' }); }); });
-    }));
+    }).catch(function (err) { return self.clients.matchAll().then(function (cs) { cs.forEach(function (c) { c.postMessage({ type: 'SWAP_ERR', err: String(err && err.message || err) }); }); }); }));
   }
 });
 
